@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048 - AI Destekli</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="title-section">
+                <h1 class="title">2048</h1>
+                <p class="subtitle">AI Destekli</p>
+            </div>
+            <div class="scores">
+                <div class="score-box">
+                    <span class="score-label">SKOR</span>
+                    <span class="score-value" id="current-score">0</span>
+                </div>
+                <div class="score-box">
+                    <span class="score-label">EN İYİ</span>
+                    <span class="score-value" id="best-score">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control-group">
+                <button class="btn btn-primary" id="new-game-btn">
+                    <span class="btn-icon">🎮</span>
+                    Yeni Oyun
+                </button>
+                <button class="btn btn-secondary" id="undo-btn" disabled>
+                    <span class="btn-icon">↩️</span>
+                    Geri Al
+                </button>
+            </div>
+            <div class="control-group">
+                <button class="btn btn-ai" id="ai-move-btn">
+                    <span class="btn-icon">🤖</span>
+                    AI Hamle
+                </button>
+                <button class="btn btn-ai-auto" id="ai-auto-btn">
+                    <span class="btn-icon">▶️</span>
+                    AI Otomatik
+                </button>
+            </div>
+            <button class="btn btn-settings" id="settings-btn">
+                <span class="btn-icon">⚙️</span>
+                Ayarlar
+            </button>
+        </div>
+
+        <!-- Game Info -->
+        <div class="game-info">
+            <div class="info-item">
+                <span class="info-label">Tahta:</span>
+                <span class="info-value" id="board-size-display">4×4</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Hedef:</span>
+                <span class="info-value" id="target-display">2048</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Mod:</span>
+                <span class="info-value" id="mode-display">Kullanıcı</span>
+            </div>
+        </div>
+
+        <!-- Game Board -->
+        <div class="game-board-container">
+            <div class="game-board" id="game-board">
+                <!-- Tiles will be generated here -->
+            </div>
+            
+            <!-- Game Over Overlay -->
+            <div class="game-overlay" id="game-over-overlay">
+                <div class="overlay-content">
+                    <h2 id="overlay-title">Oyun Bitti!</h2>
+                    <p id="overlay-message">Skor: <span id="final-score">0</span></p>
+                    <button class="btn btn-primary" id="play-again-btn">Tekrar Oyna</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <p><strong>Nasıl Oynanır:</strong> Ok tuşları veya WASD ile karoları kaydırın. Aynı sayılar birleşir!</p>
+            <p><strong>Mobil:</strong> Ekranı kaydırarak oynayın.</p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>2048 AI - Python Backend ile Güçlendirildi</p>
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-backdrop" id="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Ayarlar</h2>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Board Size -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">📐</span>
+                        Tahta Boyutu
+                    </label>
+                    <div class="setting-control">
+                        <input type="range" id="board-size" min="2" max="8" value="4" class="slider">
+                        <span class="slider-value" id="board-size-value">4×4</span>
+                    </div>
+                </div>
+
+                <!-- Target Number -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">🎯</span>
+                        Hedef Sayı
+                    </label>
+                    <div class="setting-control">
+                        <select id="target-number" class="select">
+                            <option value="512">512</option>
+                            <option value="1024">1024</option>
+                            <option value="2048" selected>2048</option>
+                            <option value="4096">4096</option>
+                            <option value="8192">8192</option>
+                            <option value="0">Sınırsız</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sound -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">🔊</span>
+                        Ses Efektleri
+                    </label>
+                    <div class="setting-control">
+                        <label class="toggle">
+                            <input type="checkbox" id="sound-enabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sound Volume -->
+                <div class="setting-group" id="volume-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">🎵</span>
+                        Ses Seviyesi
+                    </label>
+                    <div class="setting-control">
+                        <input type="range" id="sound-volume" min="0" max="100" value="50" class="slider">
+                        <span class="slider-value" id="volume-value">50%</span>
+                    </div>
+                </div>
+
+                <!-- Animations -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">✨</span>
+                        Animasyonlar
+                    </label>
+                    <div class="setting-control">
+                        <label class="toggle">
+                            <input type="checkbox" id="animations-enabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Animation Speed -->
+                <div class="setting-group" id="animation-speed-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">⚡</span>
+                        Animasyon Hızı
+                    </label>
+                    <div class="setting-control">
+                        <select id="animation-speed" class="select">
+                            <option value="slow">Yavaş</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="fast">Hızlı</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Undo Feature -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">↩️</span>
+                        Geri Alma
+                    </label>
+                    <div class="setting-control">
+                        <label class="toggle">
+                            <input type="checkbox" id="undo-enabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Undo Limit -->
+                <div class="setting-group" id="undo-limit-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">🔢</span>
+                        Geri Alma Limiti
+                    </label>
+                    <div class="setting-control">
+                        <select id="undo-limit" class="select">
+                            <option value="5">5 Hamle</option>
+                            <option value="10">10 Hamle</option>
+                            <option value="20">20 Hamle</option>
+                            <option value="50">50 Hamle</option>
+                            <option value="0" selected>Sınırsız</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- AI Speed -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">🤖</span>
+                        AI Oynatma Hızı
+                    </label>
+                    <div class="setting-control">
+                        <select id="ai-speed" class="select">
+                            <option value="slow">Yavaş (1s)</option>
+                            <option value="normal" selected>Normal (500ms)</option>
+                            <option value="fast">Hızlı (200ms)</option>
+                            <option value="instant">Anlık (50ms)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Theme -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">🎨</span>
+                        Tema
+                    </label>
+                    <div class="setting-control">
+                        <select id="theme" class="select">
+                            <option value="light">Aydınlık</option>
+                            <option value="dark">Karanlık</option>
+                            <option value="auto">Otomatik</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Color Scheme -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">🌈</span>
+                        Renk Şeması
+                    </label>
+                    <div class="setting-control">
+                        <select id="color-scheme" class="select">
+                            <option value="classic">Klasik</option>
+                            <option value="neon">Neon</option>
+                            <option value="pastel">Pastel</option>
+                            <option value="monochrome">Monokrom</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Auto Save -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">💾</span>
+                        Otomatik Kaydetme
+                    </label>
+                    <div class="setting-control">
+                        <label class="toggle">
+                            <input type="checkbox" id="auto-save" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Show Hints -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">💡</span>
+                        İpuçlarını Göster
+                    </label>
+                    <div class="setting-control">
+                        <label class="toggle">
+                            <input type="checkbox" id="show-hints">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Vibration (Mobile) -->
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <span class="setting-icon">📳</span>
+                        Titreşim (Mobil)
+                    </label>
+                    <div class="setting-control">
+                        <label class="toggle">
+                            <input type="checkbox" id="vibration-enabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="reset-settings-btn">Varsayılana Dön</button>
+                <button class="btn btn-primary" id="save-settings-btn">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal" id="leaderboard-modal">
+        <div class="modal-backdrop" id="leaderboard-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏆 Skor Tablosu</h2>
+                <button class="modal-close" id="leaderboard-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Sıra</th>
+                            <th>Skor</th>
+                            <th>Tahta</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <!-- Scores will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Audio Elements -->
+    <audio id="move-sound" preload="auto">
+        <source src="sounds/move.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="merge-sound" preload="auto">
+        <source src="sounds/merge.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="win-sound" preload="auto">
+        <source src="sounds/win.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="lose-sound" preload="auto">
+        <source src="sounds/lose.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="js/utils.js"></script>
+    <script src="js/sounds.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
